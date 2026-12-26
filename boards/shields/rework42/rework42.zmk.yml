@@ -1,0 +1,11 @@
+file_format: "1"
+id: rework42
+name: Rework42
+type: shield
+requires: [pro_micro]
+features:
+  - keys
+  - encoder
+siblings:
+  - rework42_left
+  - rework42_right

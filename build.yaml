@@ -1,0 +1,9 @@
+---
+include:
+  - board: nice_nano_v2
+    shield: rework42_left
+  - board: nice_nano_v2
+    shield: rework42_right
+  # Clears saved Bluetooth pairings if the halves ever stop finding each other.
+  - board: nice_nano_v2
+    shield: settings_reset

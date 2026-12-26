@@ -1,0 +1,9 @@
+#include "rework42.dtsi"
+
+&default_transform {
+    col-offset = <6>;
+};
+
+&right_encoder {
+    status = "okay";
+};

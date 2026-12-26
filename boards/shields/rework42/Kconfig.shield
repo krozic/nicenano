@@ -1,0 +1,5 @@
+config SHIELD_REWORK42_LEFT
+    def_bool $(shields_list_contains,rework42_left)
+
+config SHIELD_REWORK42_RIGHT
+    def_bool $(shields_list_contains,rework42_right)
