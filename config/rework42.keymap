@@ -2,13 +2,36 @@
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/outputs.h>
+#include <dt-bindings/zmk/pointing.h>
 
 #define BASE  0
 #define LOWER 1
 #define RAISE 2
 #define ADJ   3
 
+/*
+ * Encoder bindings are written <counterclockwise clockwise>. ZMK documents the
+ * opposite order, but these encoders report their direction reversed.
+ *
+ * One encoder click scrolls one wheel notch: the scroll behavior reports every
+ * 16 ms, 63 * 16 / 1000 rounds down to 1, and the 24 ms tap fits one report.
+ */
+#define SCROLL_NOTCH 63
+
+&msc {
+    trigger-period-ms = <16>;
+};
+
 / {
+    behaviors {
+        enc_scroll: encoder_scroll {
+            compatible = "zmk,behavior-sensor-rotate-var";
+            #sensor-binding-cells = <2>;
+            bindings = <&msc>, <&msc>;
+            tap-ms = <24>;
+        };
+    };
+
     /* Holding both layer keys gives the ADJ layer. */
     conditional_layers {
         compatible = "zmk,conditional-layers";
@@ -22,7 +45,7 @@
         compatible = "zmk,keymap";
 
         /* The outer thumb on each half is the encoder's push switch. */
-        /* The encoder is volume here, and on every layer without its own sensor-bindings. */
+        /* Encoders: volume on the left, scroll on the right. */
         base_layer {
             display-name = "Base";
             bindings = <
@@ -31,10 +54,11 @@
 &kp LSHFT  &kp Z &kp X &kp C    &kp V     &kp B        &kp N   &kp M     &kp COMMA &kp DOT &kp FSLH &kp ESC
                        &kp C_MUTE &mo LOWER &kp SPACE    &kp RET &mo RAISE &kp C_PP
             >;
-            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN &inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&inc_dec_kp C_VOL_DN C_VOL_UP &enc_scroll MOVE_Y(SCROLL_NOTCH) MOVE_Y(-SCROLL_NOTCH)>;
         };
 
         /* Numbers, arrows, and Win Alt Ctrl Shift on A S D F. Z unlocks ZMK Studio. */
+        /* Encoders: previous/next track on the left, page up/down on the right. */
         lower_layer {
             display-name = "Lower";
             bindings = <
@@ -43,9 +67,11 @@
 &trans     &studio_unlock &trans &trans &trans &trans    &kp HOME &kp PG_DN &kp PG_UP &kp END &trans &trans
                          &trans &trans &trans    &trans   &trans   &trans
             >;
+            sensor-bindings = <&inc_dec_kp C_PREV C_NEXT &inc_dec_kp PG_UP PG_DN>;
         };
 
         /* Symbols */
+        /* Encoders: screen brightness on the left, undo/redo (Ctrl+Z, Ctrl+Y) on the right. */
         raise_layer {
             display-name = "Raise";
             bindings = <
@@ -54,9 +80,10 @@
 &trans     &trans   &trans &trans   &trans   &trans       &kp UNDER &kp PLUS  &kp LBRC  &kp RBRC &kp PIPE &trans
                            &trans   &trans   &trans       &trans    &trans    &trans
             >;
+            sensor-bindings = <&inc_dec_kp C_BRI_DN C_BRI_UP &inc_dec_kp LC(Z) LC(Y)>;
         };
 
-        /* Function keys, Bluetooth and output selection */
+        /* Function keys, Bluetooth and output selection. The encoders act as on Raise. */
         adjust_layer {
             display-name = "Adjust";
             bindings = <
